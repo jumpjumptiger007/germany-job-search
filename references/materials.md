@@ -16,18 +16,9 @@ Employer requests govern documents, wording and delivery channel.
 
 ## RenderCV workflow
 
-Prefer the [official RenderCV Skill](https://docs.rendercv.com/user_guide/how_to/use_the_ai_agent_skill/)
-for current schema and layout guidance if the host already has it. If needed,
-the user can ask the host to install it from
-[rendercv/rendercv-skill](https://github.com/rendercv/rendercv-skill).
-Invoke it through the host's normal skill mechanism with the task's factual
-constraints. Render generated YAML with the pinned CLI. Keep official Skill
-examples and access permissions separate from private data. Check
-[RenderCV 2.8](https://github.com/rendercv/rendercv/releases/tag/v2.8),
-the [design guide](https://docs.rendercv.com/user_guide/yaml_input_structure/design/),
-[locale guide](https://docs.rendercv.com/user_guide/yaml_input_structure/locale/)
-and [CLI help](https://docs.rendercv.com/user_guide/cli_reference/) if the
-official Skill is unavailable.
+Use the pinned [RenderCV 2.8 CLI](https://github.com/rendercv/rendercv/releases/tag/v2.8)
+from the [setup environment](setup.md) for PDF generation. The three
+tested themes are available directly through Germany Job Search.
 
 The repository provides original A4 presets for `classic`,
 `engineeringresumes` and `engineeringclassic`, in German and English.
@@ -64,4 +55,15 @@ explicit approval for the specific version. Use
 rendered package. Omit the job option for a master CV. This creates a versioned
 final copy, verifies the draft files against the review manifest, and keeps
 application status separate. Changes need a new draft and review. The user
-selects and uploads the final documents.
+selects and uploads the final documents. Present file links in the review
+request and resolve the selected draft ID and manifest hash internally.
+
+## Advanced template customization
+
+The [optional RenderCV AI Agent Skill](https://docs.rendercv.com/user_guide/how_to/use_the_ai_agent_skill/)
+provides advanced layout and schema guidance. Install it through the host
+only when the user wants it. Keep the factual and review rules in force.
+Consult the official [design](https://docs.rendercv.com/user_guide/yaml_input_structure/design/),
+[locale](https://docs.rendercv.com/user_guide/yaml_input_structure/locale/)
+and [CLI](https://docs.rendercv.com/user_guide/cli_reference/) documentation
+for layout customization.

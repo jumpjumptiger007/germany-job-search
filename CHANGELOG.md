@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.0.0-rc.1 (local candidate)
+## 1.0.0 (prepared for release)
+
+- Add guided setup with a default PDF environment and a source-only fallback.
+- Streamline first use and keep tool arguments inside the Agent workflow.
+- Add English, German and Simplified Chinese quick starts and real examples.
+- Retain schema 1, the pinned renderer, and the existing MIT licence.
+
+## 1.0.0-rc.1
 
 - Added the standalone Agent Skill and deterministic private-workspace tools.
 - Added confirmed profile facts, German discovery guidance, a CSV job tracker,

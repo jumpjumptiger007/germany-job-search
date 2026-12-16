@@ -3,23 +3,27 @@ name: germany-job-search
 description: Guide a German job search, build a confirmed candidate profile, discover and evaluate German vacancies, draft factual German or English application materials, and track applications in a private local workspace.
 license: MIT
 metadata:
-  version: 1.0.0-rc.1
+  version: 1.0.0
 ---
 
 # Germany Job Search
 
 ## Start
 
-Identify the user's existing workspace by its `.germany-job-search` marker.
-Ask which to use if ambiguous. Use `~/My-Job-Search` as the default or the
-user's chosen location outside Git. Resolve resources relative to this Skill.
+Respond in the user's language. For installation or a missing local runtime,
+use [Agent-assisted setup](references/setup.md). Resolve resources relative to
+the installed Skill. Prefer its dedicated `.venv` when available.
 
-Check actual host capabilities once per session. Identify local file reads
-and writes, commands, browse/search, PDF and DOCX reading, and whether the
-official RenderCV Skill is available. If commands work, use the installed
-Python environment to run `scripts/job_search.py capabilities` and initialize
-with `--workspace PATH init` as needed. [Local workspace](references/workspace.md)
-explains command setup and fallbacks when capabilities are missing.
+Check the workspace named by the user or already in use, then the default
+`~/My-Job-Search`. Reuse a valid `.germany-job-search` workspace. Ask if
+several workspaces match. Initialize outside Git only when the user requests
+to start and no valid workspace exists at the chosen path. Inspect actual
+host capabilities once per session and use the [local fallbacks](references/workspace.md).
+
+For a new profile, ask one small group of questions at a time. Resume from
+confirmed and pending facts on disk. Once the minimum profile is ready, offer
+to capture preferences and start discovery. Accept a CV as supporting
+evidence and present its extracted facts for confirmation.
 
 ## Route
 
@@ -31,9 +35,10 @@ explains command setup and fallbacks when capabilities are missing.
 - Query, update status, dashboard, validate, back up or restore → [Local workspace](references/workspace.md).
 
 Read only the routes needed for the current request. Call the local tools for
-job identity, confirmed fact IDs, scores, status, and material approval. Show
-the job ID and any ambiguity to the user. Confirm dates and outcomes with
-the user before recording them.
+job identity, confirmed fact IDs, scores, status, and material approval.
+Resolve a uniquely named role, fact or reviewed draft yourself. Keep command
+arguments, YAML and manifest checks in the tool layer. Ask the user to resolve
+ambiguity in plain language. Confirm dates and outcomes before recording them.
 
 ## Boundaries
 

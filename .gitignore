@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv*/
+.env
+.env.*
+/My-Job-Search/
+**/.germany-job-search
+/WORKSPACE.md
+/profile/
+/jobs/
+/materials/
+/reports/
+/logs/
+/backups/
+*.pdf

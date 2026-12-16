@@ -1,0 +1,24 @@
+- kind: name
+  data: {value: Mira Beispielstern}
+  source: Fictional interview
+- kind: location
+  data: {value: "München, Deutschland"}
+  source: Fictional interview
+  translations:
+    en: {value: "München, Germany"}
+- kind: experience
+  data:
+    employer: Nebelstern Testwerk GmbH
+    position: Data Engineer
+    start: "2023-02"
+    end: present
+    location: München
+    highlights:
+      - Entwickelte Datenpipelines mit Python und SQL.
+      - Dokumentierte Datenqualitätsregeln für zwei interne Teams.
+  source: Fictional interview
+  translations:
+    en:
+      highlights:
+        - Developed data pipelines with Python and SQL.
+        - Documented data quality rules for two internal teams.

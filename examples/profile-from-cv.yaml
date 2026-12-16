@@ -1,0 +1,37 @@
+- kind: education
+  data:
+    institution: Fiktive Hochschule Tannenufer
+    credential: B.Sc. Wirtschaftsinformatik
+    start: "2017-10"
+    end: "2021-08"
+  source: Fictional CV page 1
+- kind: skill
+  data: {value: Python}
+  source: Fictional CV page 1
+- kind: skill
+  data: {value: SQL}
+  source: Fictional CV page 1
+- kind: language
+  data: {name: Deutsch, level: B2, basis: Selbsteinschätzung}
+  source: Fictional CV page 1
+  translations:
+    en: {name: German, basis: Self-assessment}
+- kind: language
+  data: {name: English, level: C1, basis: Self-assessment}
+  source: Fictional CV page 1
+  translations:
+    de: {name: Englisch, basis: Selbsteinschätzung}
+- kind: project
+  data:
+    name: Open Fixtures Lab
+    start: "2022"
+    highlights:
+      - Erstellte einen Generator für synthetische Testdaten.
+  source: Fictional CV page 1
+  translations:
+    en:
+      highlights:
+        - Built a generator for synthetic test data.
+- kind: certificate
+  data: {name: Datenqualität Grundlagen, issuer: Fiktive Akademie Tannenufer, date: "2024"}
+  source: Fictional CV page 1

@@ -1,0 +1,6 @@
+salutation: Guten Tag,
+paragraphs:
+  - text: Bei der Nebelstern Testwerk GmbH habe ich Datenpipelines mit Python und SQL entwickelt. Außerdem habe ich Datenqualitätsregeln für zwei interne Teams dokumentiert.
+    fact_ids: [F-0003, F-0005, F-0006]
+  - text: Die Kombination aus Datenpipelines und Datenqualität in Ihrer Ausschreibung interessiert mich. Gerne erläutere ich im Gespräch, wie ich die Erfahrungen aus meiner bisherigen Arbeit einbringen kann.
+    fact_ids: []

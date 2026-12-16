@@ -1,0 +1,23 @@
+recommendation: Die Bewerbung kann sinnvoll sein, sofern das Hybridmodell passt.
+uncertainties:
+  - Die Anzahl der Bürotage ist offen.
+  - Ein Cloud Data Warehouse ist in den bestätigten Fakten nicht dokumentiert.
+requirements:
+  - category: core
+    quote: Erfahrung mit Datenpipelines in Python und SQL.
+    priority: required
+    outcome: met
+    fact_ids: [F-0003, F-0005, F-0006]
+    reason: Die Person bestätigte berufliche Erfahrung mit Python- und SQL-Datenpipelines.
+  - category: language
+    quote: Deutsch B2 oder vergleichbare Sprachkenntnisse erforderlich.
+    priority: required
+    outcome: met
+    fact_ids: [F-0007]
+    reason: Deutsch B2 wurde als Selbsteinschätzung bestätigt.
+  - category: core
+    quote: Erfahrung mit Cloud Data Warehouses wünschenswert.
+    priority: preferred
+    outcome: unknown
+    fact_ids: []
+    reason: Zum Einsatz von Cloud Data Warehouses liegen keine bestätigten Fakten vor.

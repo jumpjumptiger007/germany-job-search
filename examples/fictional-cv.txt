@@ -1,0 +1,6 @@
+Mira Beispielstern — CV (Fictional)
+Education: B.Sc. Wirtschaftsinformatik, Fiktive Hochschule Tannenufer, October 2017 to August 2021
+Skills: Python, SQL
+Languages: Deutsch B2 (self-assessed), English C1 (self-assessed)
+Project: Open Fixtures Lab, 2022. Erstellte einen Generator für synthetische Testdaten.
+Certificate: Datenqualität Grundlagen, Fiktive Akademie Tannenufer, 2024

@@ -1,0 +1,6 @@
+salutation: Dear Hiring Team,
+paragraphs:
+  - text: At Nebelstern Testwerk GmbH I developed data pipelines with Python and SQL. I also documented data quality rules for two internal teams.
+    fact_ids: [F-0003, F-0005, F-0006]
+  - text: The opportunity to work on data pipelines and data quality interests me. I would welcome a conversation about the role.
+    fact_ids: []

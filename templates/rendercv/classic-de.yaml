@@ -1,0 +1,11 @@
+# RenderCV 2.8 preset. Add the cv block from the confirmed factual profile.
+design:
+  theme: classic
+  page:
+    size: a4
+    show_top_note: false
+    show_footer: false
+  sections:
+    show_time_spans_in: []
+locale:
+  language: german

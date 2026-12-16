@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%%SCRIPT_HASH%%'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Germany Job Search</title>
+<style>
+:root { color-scheme: light; --paper:#edf3f7; --white:#fff; --ink:#142c39; --muted:#415b69; --line:#b7cbd4; --blue:#00576a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { width:min(1250px,100%); margin:auto; padding:clamp(16px,4vw,48px); }
+header { display:flex; align-items:end; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.75rem; }
+h1 { margin:0; font-size:clamp(2rem,4vw,3rem); font-weight:720; letter-spacing:-.05em; line-height:1.08; }
+a { color:var(--blue); text-underline-offset:.18em; }
+a:focus-visible, input:focus-visible, select:focus-visible, .sheet:focus-visible { outline:3px solid #007b90; outline-offset:3px; }
+.summary { display:grid; grid-template-columns:repeat(4,1fr); margin:0 0 2rem; background:var(--ink); color:var(--white); border-radius:12px; }
+.summary > div { padding:clamp(.65rem,2vw,1.35rem); }
+.summary > div + div { border-inline-start:1px solid #496572; }
+dt { color:#c8e3ee; font-size:.875rem; }
+dd { margin:0; font-size:1.9rem; font-weight:650; font-variant-numeric:tabular-nums; }
+.filters { display:flex; align-items:end; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem; }
+label { display:grid; gap:.25rem; font-size:.875rem; font-weight:650; }
+input,select { color:inherit; border:1px solid var(--line); background:var(--white); border-radius:6px; padding:.55rem .7rem; font:inherit; min-width:0; }
+label:first-child { flex:1 1 16rem; }
+.output { margin:.6rem 0; color:var(--muted); font-size:.875rem; }
+.sheet { overflow:auto; background:var(--white); border:1px solid var(--line); border-radius:10px; }
+table { width:100%; min-width:760px; border-collapse:collapse; text-align:left; }
+th,td { padding:.85rem 1rem; vertical-align:top; }
+th { background:#e1edf3; font-size:.875rem; }
+tr + tr,tbody { border-top:1px solid var(--line); }
+td strong { display:block; font-size:1rem; }
+td small { display:block; color:var(--muted); }
+td:first-child { width:29%; overflow-wrap:anywhere; }
+.activity { white-space:nowrap; }
+.score { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.links a { display:inline-block; margin:0 .6rem .25rem 0; }
+[hidden] { display:none !important; }
+@media (max-width:530px) {
+  .summary { grid-template-columns:repeat(2,1fr); }
+  .summary > div:nth-child(3) { border-inline-start:0; }
+  .summary > div:nth-child(n+3) { border-top:1px solid #496572; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Germany Job Search</h1>
+  <a href="../jobs/jobs.csv">Open jobs.csv</a>
+</header>
+<dl class="summary">
+  <div><dt>Tracked jobs</dt><dd>%%TOTAL%%</dd></div>
+  <div><dt>Ready to apply</dt><dd>%%READY%%</dd></div>
+  <div><dt>Submitted</dt><dd>%%SUBMITTED%%</dd></div>
+  <div><dt>Interviews &amp; offers</dt><dd>%%INTERVIEWS%%</dd></div>
+</dl>
+<div class="filters">
+  <label>Search jobs <input type="search" id="search" placeholder="Role, company, location or ID"></label>
+  <label>Status <select id="status"><option value="">All statuses</option>%%OPTIONS%%</select></label>
+</div>
+<p class="output" id="count" aria-live="polite">%%TOTAL%% jobs</p>
+<p id="empty" hidden>No jobs match these filters.</p>
+<div class="sheet" tabindex="0" role="region" aria-label="Job list">
+  <table>
+    <thead><tr><th scope="col">Position</th><th scope="col">Location</th><th scope="col">Status</th><th scope="col">Match / 5</th><th scope="col">Activity</th><th scope="col">Links</th></tr></thead>
+    <tbody>%%ROWS%%</tbody>
+  </table>
+</div>
+</main>
+<script>
+const search = document.querySelector('#search')
+const status = document.querySelector('#status')
+const rows = [...document.querySelectorAll('tbody tr')]
+function filterJobs() {
+  const keyword = search.value.trim().toLocaleLowerCase()
+  let count = 0
+  for (const row of rows) {
+    row.hidden = (status.value && status.value !== row.dataset.status)
+      || !row.textContent.toLocaleLowerCase().includes(keyword)
+    if (!row.hidden) count++
+  }
+  document.querySelector('#count').textContent = count + (count === 1 ? ' job' : ' jobs')
+  document.querySelector('#empty').hidden = count !== 0
+}
+search.addEventListener('input', filterJobs)
+status.addEventListener('change', filterJobs)
+filterJobs()
+</script>
+</body>
+</html>

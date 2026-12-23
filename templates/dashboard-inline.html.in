@@ -1,0 +1,36 @@
+<section id="gjs-inline-dashboard" data-job-dashboard lang="en" aria-labelledby="gjs-inline-title">
+  <header class="dashboard-head">
+    <h2 id="gjs-inline-title" data-ui-text="Job dashboard">Job dashboard</h2>
+    <label class="dashboard-language"><span data-ui-text="Language">Language</span>
+      <select class="form-select" data-ui-language><option value="en">English</option><option value="de">Deutsch</option></select>
+    </label>
+  </header>
+  <p class="text-small"><strong>%%TOTAL%%</strong> <span data-ui-text="Tracked jobs">Tracked jobs</span> · <strong>%%ATTENTION%%</strong> <span data-ui-text="Needs attention">Needs attention</span></p>
+  <nav class="dashboard-queues" aria-label="Work queue" data-ui-aria="Work queue"%%EMPTY_ATTR_SHEET%%>%%QUEUES%%</nav>
+  <div class="viz-controls"%%EMPTY_ATTR_SHEET%%>
+    <label class="form-label"><span data-ui-text="Search jobs">Search jobs</span><input type="search" class="form-control" id="gjs-inline-search" data-ui-search></label>
+    <label class="form-label"><span data-ui-text="Status">Status</span>
+      <select class="form-select" id="gjs-inline-status" data-ui-status><option value="" data-ui-text="All statuses">All statuses</option>%%OPTIONS%%</select>
+    </label>
+    <label class="form-check"%%NEW_FILTER_ATTR%%>
+      <input type="checkbox" class="form-check-input" id="gjs-inline-recent" data-ui-recent>
+      <span class="form-check-label"><span data-ui-text="New in latest search">New in latest search</span> (%%NEW_COUNT%%)</span>
+    </label>
+  </div>
+  <p class="text-small" id="gjs-inline-count" data-ui-count aria-live="polite">%%TOTAL%% jobs</p>
+  <p id="gjs-inline-empty" data-ui-empty%%EMPTY_ATTR%%>No jobs tracked yet.</p>
+  <div class="gjs-inline-results" data-ui-results%%EMPTY_ATTR_SHEET%%>%%INLINE_ROWS%%</div>
+</section>
+<style>
+  #gjs-inline-dashboard { display:grid; gap:.7rem; color:var(--foreground); min-width:0; }
+  #gjs-inline-dashboard [hidden] { display:none !important; }
+  #gjs-inline-dashboard .gjs-inline-results { display:grid; gap:.75rem; min-width:0; }
+  #gjs-inline-dashboard .gjs-inline-results:empty { display:none; }
+  #gjs-inline-dashboard article { display:grid; gap:.3rem; padding:.7rem 0 0; border-top:1px solid var(--border); min-width:0; overflow-wrap:anywhere; }
+  #gjs-inline-dashboard .new-job { margin-inline-start:.5rem; font-size:.8em; color:var(--muted-foreground); }
+  #gjs-inline-dashboard a { color:var(--foreground); text-decoration:underline; text-underline-offset:.2em; }
+  %%QUEUE_CSS%%
+</style>
+<script>
+%%UI_SCRIPT%%
+</script>

@@ -14,6 +14,21 @@ German practice checked 2026-12-16 with
 [Bundesagentur für Arbeit](https://web.arbeitsagentur.de/bildung/bewerbung/lebenslauf).
 Employer requests govern documents, wording and delivery channel.
 
+## Check coverage before drafting
+
+Read `cv-coverage` before generating a standalone or tailored CV. The
+command reports confirmed inventory, what the selection uses, and what
+remains pending by section. For a tailored draft, pass the intended
+`--facts` and use the validated analysis to prioritize relevant experience
+and achievements. For a master CV, keep the full confirmed timeline and
+relevant skills and languages. Never pad a short profile with unverified text.
+
+If pending entries would materially change the draft, summarize the missing
+sections and offer one grouped review of the relevant pending facts. If
+the user wants a rendering test or a draft now, say what will be omitted
+and describe the draft as limited. An uploaded CV is profile evidence.
+Its import alone does not request or approve an application document.
+
 ## RenderCV workflow
 
 Use the pinned [RenderCV 2.8 CLI](https://github.com/rendercv/rendercv/releases/tag/v2.8)
@@ -29,6 +44,11 @@ one value per contact field. The CLI keeps factual wording and dates
 grounded in the confirmed source. For bilingual versions, add user-confirmed
 wording as [translations](profile.md). Both language variants share a fact ID
 and use the same confirmed dates.
+
+If RenderCV rejects a selected email, explain the affected field without
+printing the address. Ask the user to confirm a corrected address or choose
+a draft without email. Leave the existing profile fact as recorded until the
+user confirms a correction. Regenerate using the approved fact selection.
 Do not use source-document formatting or arbitrary Typst markup as input.
 With explicit user consent, opt in to a local JPEG/PNG previously put in
 `profile/documents` via `--photo basename.png`. Check the image crop in PDF.

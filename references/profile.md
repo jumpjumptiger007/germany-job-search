@@ -1,18 +1,24 @@
 # Profile onboarding
 
-1. Ask for the name to display, one recent role, qualification or project,
-   and one target role or region. Offer city-level location and a professional
-   email or phone as optional contact choices. A confirmed name permits an
-   initial CV. One confirmed professional fact is a better minimum for evaluation.
+1. Ask for one target role or region and relevant professional context.
+   With an uploaded CV, group the extracted timeline, education, skills and
+   languages for review instead of re-asking information already present.
+   Offer to confirm a clearly identified group in one response and keep
+   unreviewed dates and achievements pending. A name is needed for a CV,
+   while a job search can begin without one. Offer city-level location and
+   professional contact information as optional additions. Confirm relevant
+   professional facts before making candidate-specific fit claims.
 2. Collect one group at a time as needed. Education, work, projects, skills,
    languages, certificates, and self-reported permission to work in Germany
    can be added later. Keep role, location, work model, language and industry
    preferences in `preferences.yaml`. Ask the user whether to preserve a
    supplied preference rather than deriving a professional fact from it.
-3. Save proposals with `profile-propose INPUT.yaml` and show assigned fact IDs
-   for confirmation. A user statement and an extracted document entry both
-   start pending. Use `profile-review confirm F-0001 … --confirmed` only for
-   the IDs explicitly confirmed. Use `reject` or `retire` when requested.
+3. Save proposals with `profile-propose INPUT.yaml`. Show the short factual
+   statements for review and keep the assigned IDs in the tool layer. A user
+   statement and an extracted document entry both start pending. Resolve the
+   facts the user explicitly confirms and pass their IDs to
+   `profile-review confirm F-0001 … --confirmed`. Use `reject` or `retire`
+   when requested.
 4. Resume with `profile-show` and `preferences-show`. Pending facts remain
    available. Correct a confirmed fact through a new proposal with
    `replaces: F-0001`. Confirmation activates the new ID and supersedes the

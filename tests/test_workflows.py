@@ -162,6 +162,52 @@ class Workflow(unittest.TestCase):
         self.cli("draft", "--job-id", ident, "--language", "en", "--facts", "F-0001", "--source-only",
                  fail="Re-evaluate")
 
+    def test_automatic_scoring_requires_evidence_and_dashboard_explains_outcomes(self):
+        description = self.directory / "priority-job.md"
+        description.write_text("Erfahrung mit Datenpipelines in Python und SQL.\n"
+                               "Deutsch C1 oder vergleichbare Sprachkenntnisse erforderlich.\n"
+                               "Erfahrung mit <Cloud Data Warehouses> wünschenswert.\n")
+        job_id = self.job("--description", description, "--verification", "employer-verified", jd=False)["job_id"]
+        payload = {
+            "recommendation": "Review the language requirement.", "uncertainties": [],
+            "requirements": [
+                {"category": "core", "quote": "Erfahrung mit Datenpipelines in Python und SQL.",
+                 "priority": "required", "outcome": "met", "fact_ids": ["F-0003"],
+                 "reason": "Confirmed pipeline work uses both technologies."},
+                {"category": "language", "quote": "Deutsch C1 oder vergleichbare Sprachkenntnisse erforderlich.",
+                 "priority": "required", "outcome": "unknown", "fact_ids": [],
+                 "reason": "The evaluation has not established the language level."},
+                {"category": "core", "quote": "Erfahrung mit <Cloud Data Warehouses> wünschenswert.",
+                 "priority": "preferred", "outcome": "unknown", "fact_ids": [],
+                 "reason": "No confirmed cloud experience is available."},
+            ],
+        }
+        request = self.input("priority.yaml", payload)
+        self.cli("analyze", job_id, request, "--automatic", fail="Confirm candidate facts")
+        self.facts()
+        self.cli("analyze", job_id, request, "--automatic", fail="all other required criteria")
+        self.assertEqual(self.cli("job-show", job_id)["Match Score"], "Unknown")
+        self.assertEqual(list((self.workspace / "jobs" / job_id).glob("analysis-*.md")), [])
+
+        language = payload["requirements"][1]
+        language.update(outcome="gap", reason="Confirmed B2 self-assessment is below C1.")
+        self.cli("analyze", job_id, self.input("priority.yaml", payload), fail="gap must cite confirmed evidence")
+        language["fact_ids"] = ["F-0007"]
+        request = self.input("priority.yaml", payload)
+        unverified = self.job("--description", description, url="https://careers.example.com/jobs/2", jd=False)["job_id"]
+        self.cli("analyze", unverified, request, "--automatic", fail="verified, unscored job")
+        no_url = self.job("--description", description, "--verification", "listing-verified",
+                          url="Unknown", jd=False)["job_id"]
+        self.cli("analyze", no_url, request, "--automatic", fail="verified, unscored job")
+        result = self.cli("analyze", job_id, request, "--automatic")
+        self.assertEqual(result["score"], "2.6")
+        self.cli("analyze", job_id, request, "--automatic", fail="verified, unscored job")
+        report = Path(self.cli("dashboard")["dashboard"]).read_text()
+        self.assertIn("Review gaps in required criteria", report)
+        self.assertIn("Identified gaps</span> (1)</summary><ul><li>Deutsch C1", report)
+        self.assertIn("Insufficient evidence</span> (1)</summary><ul><li>Erfahrung mit &lt;Cloud Data Warehouses&gt;", report)
+        self.assertNotIn("<Cloud Data Warehouses>", report)
+
     def test_workspace_lock_and_unindexed_id_reservation(self):
         before = (self.workspace / "jobs/jobs.csv").read_bytes()
         with locked(self.workspace, exclusive=True):
@@ -194,6 +240,106 @@ class Workflow(unittest.TestCase):
         snapshot_description.write_text("changed")
         self.cli("restore", snapshot, "--to", self.directory / "corrupt", fail="Snapshot checksum")
         self.assertFalse((self.directory / "corrupt").exists())
+
+    def test_dashboard_highlights_new_jobs_and_discovery_notes(self):
+        existing = self.job()["job_id"]
+        self.cli("job-status", existing, "REVIEWING", "--confirmed")
+        duplicate = self.job(url="https://careers.example.com/jobs/1#section")
+        self.assertEqual(duplicate, {"result": "duplicate_url", "job_id": existing})
+        added = self.job("--notes", "SQL <projects>\nChecked today", "--verification", "employer-verified",
+                         url="https://careers.example.com/jobs/2")["job_id"]
+        index = self.workspace / "jobs/jobs.csv"
+        expected = index.read_bytes()
+        report = Path(self.cli("dashboard", "--new-jobs", added)["dashboard"])
+        html = report.read_text()
+        self.assertIn("New in latest search</span> (1)", html)
+        self.assertIn('data-status="DISCOVERED" data-new="true"', html)
+        self.assertIn('data-status="REVIEWING" data-new="false"', html)
+        self.assertIn("SQL &lt;projects&gt;\nChecked today", html)
+        self.assertIn("Unscored", html)
+        self.assertLess(html.index(added), html.index(existing))
+        self.cli("dashboard", "--new-jobs", "JOB-9999", fail="Unknown Job ID")
+        self.assertEqual(report.read_text(), html)
+        self.cli("dashboard")
+        self.assertEqual(report.read_text(), html)
+        self.assertEqual(index.read_bytes(), expected)
+        self.cli("job-status", added, "REVIEWING", "--confirmed")
+        updated = index.read_bytes()
+        self.cli("dashboard")
+        self.assertIn('data-status="REVIEWING" data-new="true"', report.read_text())
+        self.cli("dashboard", "--new-jobs")
+        self.cli("dashboard")
+        self.assertIn('<label class="recent" hidden>', report.read_text())
+        self.assertNotIn('data-new="true"', report.read_text())
+        self.assertEqual(index.read_bytes(), updated)
+        self.assertEqual(self.cli("job-show", added)["Status"], "REVIEWING")
+
+    def test_dashboard_next_steps_are_derived_without_updating_jobs(self):
+        report = Path(self.cli("dashboard")["dashboard"])
+        self.assertIn('<p id="empty" data-ui-empty>No jobs tracked yet.', report.read_text())
+        missing = self.job(jd=False)["job_id"]
+        ready_for_analysis = self.job(url="https://careers.example.com/jobs/2")["job_id"]
+        closed = self.job("--verification", "closed", url="https://careers.example.com/jobs/3")["job_id"]
+        self.cli("dashboard")
+        self.assertIn(">Confirm relevant profile facts</span>", report.read_text())
+        self.facts()
+        self.cli("dashboard")
+        self.assertIn(">Assess the match</span>", report.read_text())
+        self.evaluate(ready_for_analysis)
+        self.cli("job-status", closed, "APPLIED", "--application-date", "2025-01-03", "--confirmed")
+        index = self.workspace / "jobs/jobs.csv"
+        expected = index.read_bytes()
+        self.cli("dashboard")
+        html = report.read_text()
+        for expected_step in ("Add the full job description", "Prepare application materials", "Track the application"):
+            self.assertIn(f">{expected_step}</span>", html)
+        self.assertEqual(index.read_bytes(), expected)
+        self.assertEqual(self.cli("job-show", missing)["Status"], "DISCOVERED")
+        self.cli("profile-review", "retire", "F-0003", "--confirmed")
+        self.cli("dashboard")
+        self.assertIn(">Update the match assessment</span>", report.read_text())
+
+    def test_dashboard_inline_uses_saved_jobs_without_exposing_private_details(self):
+        paths = self.cli("dashboard", "--inline")
+        standalone = Path(paths["dashboard"])
+        inline = Path(paths["inline_dashboard"])
+        preview = Path(paths["browser_preview"])
+        self.assertEqual(inline.suffix, ".fragment")
+        self.assertIn("<!doctype html>", standalone.read_text())
+        self.assertIn("<!doctype html>", preview.read_text())
+        self.assertIn('<p id="gjs-inline-empty" data-ui-empty>No jobs tracked yet.', preview.read_text())
+        self.assertNotRegex(preview.read_text(), r"%%[A-Z_]+%%")
+        self.assertIn('<p id="gjs-inline-empty" data-ui-empty>No jobs tracked yet.', inline.read_text())
+        self.assertNotIn("<article", inline.read_text())
+        ident = self.job("--notes", "Confidential test note", "--company", "Fictional & <Co>")["job_id"]
+        index = self.workspace / "jobs/jobs.csv"
+        expected = index.read_bytes()
+        self.cli("dashboard", "--inline", "--new-jobs", ident)
+        fragment = inline.read_text()
+        self.assertTrue(fragment.startswith('<section id="gjs-inline-dashboard"'))
+        self.assertNotIn("<!doctype html>", fragment)
+        self.assertIn("Fictional &amp; &lt;Co&gt;", fragment)
+        self.assertIn('data-status="DISCOVERED" data-new="true"', fragment)
+        self.assertIn('href="https://careers.example.com/jobs/1" target="_blank"', fragment)
+        self.assertNotIn("Confidential test note", fragment)
+        self.assertNotIn("../jobs/", fragment)
+        self.assertIn(fragment, preview.read_text())
+        self.assertNotRegex(preview.read_text(), r"%%[A-Z_]+%%")
+        self.assertEqual(index.read_bytes(), expected)
+
+    def test_dashboard_queues_follow_current_state_in_both_bilingual_views(self):
+        review = self.job(jd=False)["job_id"]
+        active = self.job(url="https://careers.example.com/jobs/2")["job_id"]
+        self.cli("job-status", active, "APPLIED", "--application-date", "2025-01-03", "--confirmed")
+        outputs = self.cli("dashboard", "--inline", "--new-jobs", review)
+        for key in ("dashboard", "browser_preview"):
+            document = Path(outputs[key]).read_text()
+            self.assertIn('<option value="de">Deutsch</option>', document)
+            self.assertIn('"Needs attention": "Handlungsbedarf"', document)
+            self.assertIn(f'data-job-id="{review}" data-status="DISCOVERED" data-new="true" data-queue="review"', document)
+            self.assertIn(f'data-job-id="{active}" data-status="APPLIED" data-new="false" data-queue="active"', document)
+            self.assertIn('data-queue-filter="review" aria-pressed="false"><span data-ui-text="Review">Review</span> <strong>1</strong>', document)
+            self.assertNotRegex(document, r"%%[A-Z_]+%%")
 
     def test_private_paths_symlinks_hardlinks_and_unsafe_urls(self):
         tree = self.directory / "checkout"
@@ -261,6 +407,69 @@ class Workflow(unittest.TestCase):
         ]))["fact_ids"][0]
         self.cli("profile-review", "confirm", ident, "--confirmed")
         self.cli("draft", "--language", "de", "--source-only", fail="plain text without markup")
+
+    def test_cv_coverage_distinguishes_pending_facts_and_selected_content(self):
+        source = "Fictional imported CV"
+        name, role, skill, language = self.cli("profile-propose", self.input("coverage.yaml", [
+            {"kind": "name", "data": {"value": "Fictional Person"}, "source": source},
+            {"kind": "experience", "data": {"employer": "Example Studio", "position": "Analyst"}, "source": source},
+            {"kind": "skill", "data": {"value": "SQL"}, "source": source},
+            {"kind": "language", "data": {"name": "English", "level": "Unknown"}, "source": source},
+        ]))["fact_ids"]
+        self.cli("profile-review", "confirm", name, role, language, "--confirmed")
+        initial = self.cli("cv-coverage")
+        self.assertEqual(initial["experience"], {"confirmed": 1, "pending": 0, "included": 1})
+        self.assertEqual(initial["skill"], {"confirmed": 0, "pending": 1, "included": 0})
+        self.assertEqual(initial["language"], {"confirmed": 1, "pending": 0, "included": 0})
+        self.cli("cv-coverage", "--facts", name, skill, fail="only confirmed")
+        draft = self.cli("draft", "--language", "de", "--source-only")
+        self.assertEqual(draft["cv_coverage"], initial)
+        self.assertNotIn("SQL", (Path(draft["directory"]) / "rendercv.yaml").read_text())
+
+        self.cli("profile-review", "confirm", skill, "--confirmed")
+        limited = self.cli("cv-coverage", "--facts", name, role)
+        self.assertEqual(limited["skill"], {"confirmed": 1, "pending": 0, "included": 0})
+        full = self.cli("draft", "--language", "de", "--source-only")
+        self.assertEqual(full["cv_coverage"]["skill"]["included"], 1)
+        self.assertIn("SQL", (Path(full["directory"]) / "rendercv.yaml").read_text())
+
+    @unittest.skipUnless(renderer_path(), "Optional pinned RenderCV environment is unavailable")
+    def test_rendercv_email_error_and_complete_german_package(self):
+        self.facts()
+        ident = self.job()["job_id"]
+        self.evaluate(ident)
+        proposal = {"kind": "email", "data": {"value": "mira.beispielstern@example.test"}, "source": "Fictional CV"}
+        old = self.cli("profile-propose", self.input("email.yaml", [proposal]))["fact_ids"][0]
+        self.cli("profile-review", "confirm", old, "--confirmed")
+        args = ("draft", "--job-id", ident, "--language", "de", "--letter", self.examples / "letter-de.yaml")
+        selected = [f"F-{n:04}" for n in range(1, 11)]
+        failed = self.cli(*args, "--facts", *selected, old, fail="RenderCV rejected the selected email address")
+        self.assertNotIn(proposal["data"]["value"], failed.stderr + failed.stdout)
+        self.assertEqual(list((self.workspace / "jobs" / ident / "materials").iterdir()), [])
+
+        valid = "mira.beispielstern@example.com"
+        replacement = {**proposal, "data": {"value": valid}, "replaces": old}
+        email = self.cli("profile-propose", self.input("email.yaml", [replacement]))["fact_ids"][0]
+        self.cli("profile-review", "confirm", email, "--confirmed")
+        draft = self.cli(*args, "--facts", *selected, email)
+        directory = Path(draft["directory"])
+        self.assertEqual(draft["cv_coverage"]["email"]["included"], 1)
+        self.assertIn(valid, (directory / "rendercv.yaml").read_text())
+        self.assertIn(valid, (directory / "letter.json").read_text())
+        report = Path(self.cli("dashboard")["dashboard"])
+        self.assertIn(">Review the draft PDFs</span>", report.read_text())
+        approved = self.cli("approve", draft["draft_id"], draft["manifest_sha256"], "--job-id", ident, "--confirmed")
+        self.cli("dashboard")
+        self.assertIn(">Apply manually on the employer site</span>", report.read_text())
+        self.assertEqual(self.cli("job-show", ident)["Status"], "DISCOVERED")
+        for pdf in ("resume.pdf", "cover-letter.pdf"):
+            data = (Path(approved["directory"]) / pdf).read_bytes()
+            self.assertTrue(data.startswith(b"%PDF-"))
+            self.assertEqual(data, (directory / pdf).read_bytes())
+        self.cli("profile-review", "retire", email, "--confirmed")
+        self.cli("dashboard")
+        self.assertIn(">Regenerate the application PDFs</span>", report.read_text())
+        self.assertNotIn(">Apply manually on the employer site</span>", report.read_text())
 
     @unittest.skipUnless(renderer_path(), "Optional pinned RenderCV environment is unavailable")
     def test_six_render_presets_and_bilingual_application_documents(self):

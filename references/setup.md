@@ -25,8 +25,10 @@ approval. Check discovery in a fresh session after the host completes it.
 3. Run `scripts/job_search.py --version` and `capabilities` with that
    environment's Python. Validate the package and check discovery using the
    host's Skill list or a fresh session. Report which capabilities actually
-   work and invite the user to say “Help me create my job-search profile.”
-   Preserve existing workspaces. Setup itself does not create one.
+   work. Invite the user to choose `$germany-job-search` and say “Help me get
+   started,” or to name a job and region directly. Use the same environment
+   for subsequent commands from the installed Skill. Preserve existing
+   workspaces. Setup itself does not create one.
 
 When only core dependencies are possible, install `requirements.txt` and
 explain the editable-source workflow. If Python or command access is absent,
@@ -55,3 +57,17 @@ Codex session and select `$germany-job-search`. Use `requirements.txt`
 and `--source-only` for the core-only fallback. See [local
 commands](workspace.md), [profile schema](profile.md), and
 [application materials](materials.md) for implementation details.
+
+## Troubleshooting
+
+- **Skill missing in Codex.** Check that the host can read the complete Skill
+  directory, including `SKILL.md`. For a project-scoped installation, open a fresh
+  session in that project and check the Skill list.
+- **Local commands fail.** Check that the Agent has local file and command access.
+  Run `python -m pip check` and `python scripts/job_search.py capabilities` from
+  the installed Skill directory with the Python 3.12 environment used for setup.
+- **PDF generation unavailable.** Check the pinned RenderCV CLI in that
+  environment. If the host can install only the core dependencies, use the
+  editable-source workflow.
+- **Browsing or document reading unavailable.** Use the [workspace
+  fallbacks](workspace.md) for pasted job descriptions or text excerpts from a CV.

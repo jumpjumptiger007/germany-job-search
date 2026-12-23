@@ -28,11 +28,11 @@ requirements:
 ```
 
 Categories are `core`, `language`, `work-authorization`, and `other`.
-Use `met`, `partial`, `gap`, or `unknown`. `met` and `partial` require
-at least one relevant confirmed fact. Candidate-specific claims in gaps,
-unknowns and recommendation text also need evidence. Use `unknown` when
-there is too little evidence to infer a gap. Do not add contingencies as
-job requirements unless evidenced in the listing.
+Use `met`, `partial`, `gap`, or `unknown`. `met`, `partial`, and `gap`
+require at least one relevant confirmed fact. A confirmed German B1 can
+show a gap against a German C1 requirement. An unconfirmed language level
+supports `unknown`. Candidate-specific claims in explanations also need
+evidence. Do not add requirements that the listing does not state.
 
 Required requirements carry weight 2, preferred requirements weight 1.
 Met earns full credit and partial earns half. Gaps and unknowns earn zero.
@@ -41,3 +41,17 @@ score alongside uncertainty and hard blockers so the user can decide.
 Use the CSV pointer to locate the active analysis revision. Re-evaluation
 preserves older revisions, approvals and application history. Reconfirm
 relevance before reusing a historic material package.
+
+## Automatic scoring after search
+
+For up to three priority jobs in the current shortlist, review the full
+requirements and use `analyze JOB-0001 INPUT.yaml --automatic` when the
+posting is verified, the job is under consideration, and it has no saved
+score. Evaluate every required criterion and include a core requirement.
+Each required criterion needs enough confirmed evidence for a conclusion.
+Mark unsupported criteria `unknown` and leave the score unset when any
+required one is unknown. Uncertain preferences may remain `unknown` and
+are visible in the dashboard. Do not reuse a pending fact as evidence or
+omit a required criterion to pass scoring. Preview-only searches do not
+save analyses. For a requested manual review, run `analyze` without this
+flag and explain any evidence gaps alongside the score.

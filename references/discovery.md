@@ -7,6 +7,58 @@ the stated application language. Verify what remote or hybrid means for the
 actual work location. Avoid search queries with names, contact information,
 documents or work authorization details.
 
+## Search and shortlist
+
+1. Read the user's target and preferences. Separate hard constraints from
+   preferences and unknowns. Ask for the missing constraint only if it would
+   substantially change the search. If the user asks for an exploratory
+   search without naming an area, use Germany-wide discovery and say so.
+   The location of a past employer is evidence of neither a relocation
+   preference nor current work authorization.
+2. Build two or three distinct role families with the user’s goal in mind.
+   Search separate German and English title variants and use a specialty
+   term when useful. For example, search `Elektromobilität Ladeinfrastruktur
+   Projektleiter` separately from `EV charging implementation manager`.
+   Pending CV entries may suggest broad occupational vocabulary for discovery.
+   They cannot support a fit claim, minimum qualification, or an application.
+   Send only generic roles, skills and geographic filters in search queries.
+   Keep names, contact details, past employers, personal identifiers and
+   resume text local.
+3. Search more than one suitable source where the host permits. Prefer the
+   employer and its ATS for verification, and use official job platforms and
+   boards to discover additional leads. Search a neighboring title family
+   before relaxing a preference. Preserve the user's hard constraints.
+4. Open each promising posting. Compare locale mirrors, syndications and ATS
+   pages by employer and requisition ID where available. Keep one shortlist
+   entry for the same requisition, favoring the canonical employer link.
+   Check the role, location, work model and whether an application path is
+   still available. Keep unverified leads separate from checked postings and
+   exclude closed listings from the active shortlist.
+5. In an existing private workspace, deduplicate and record the verified open
+   roles that make the shortlist by default. Exclude roles known to violate a
+   hard constraint. Flag material unknowns. Keep unverified leads in chat unless
+   the user requests saving them. For a preview-only request, skip all workspace
+   writes, including the dashboard. Without a usable workspace, say the shortlist
+   is unsaved and offer to create a private workspace and save it.
+6. Rank the shortlist by the user's hard constraints and verified relevance.
+   For up to three priority jobs still under consideration without a score,
+   follow [automatic scoring](evaluation.md#automatic-scoring-after-search).
+   Defer scoring if the full requirements or relevant confirmed facts are
+   missing. Explain the missing evidence and continue the search summary.
+7. After recording jobs and any scores, refresh `dashboard` once. Pass
+   `--new-jobs` with only the IDs created during this search, or pass
+   `--new-jobs` without IDs if the search added none. An ordinary dashboard
+   refresh preserves the latest search selection. Present the strongest
+   results with direct links, location, relevance, work model, and the main
+   gap or uncertainty. Report added and already-tracked counts from actual
+   tool results, mention unsaved results, and link to the dashboard. Offer a batch
+   follow-up such as “skip the second and fourth roles.” Resolve selections against
+   the last displayed list or the named roles. Ask only when the selection is
+   ambiguous. Use the existing `job-status ... SKIPPED --confirmed` transition
+   for each clearly requested, eligible job. Keep its record and status on later
+   discovery. Report any ineligible transitions and refresh the dashboard once
+   after successful changes.
+
 | Source | Access and handling |
 | --- | --- |
 | [BA Jobsuche](https://www.arbeitsagentur.de/jobsuche/) | Public official search UI. A [community-documented endpoint](https://jobsuche.api.bund.dev/) is not evidence of an authorized public API contract. |
@@ -34,8 +86,9 @@ should be verified before treating them as employer posting dates.
 
 Capture company, role, location, source, original source URL, official
 application URL, posting and discovery dates, verification classification
-and the available job description. Save description text as plain Markdown
-source. Open the employer page or public ATS listing when permitted and
+and the available job description. Save the original wording or available
+excerpts as plain Markdown source. Keep translated or inferred summaries in
+the notes. Open the employer page or public ATS listing when permitted and
 check role/location identity, requisition ID if visible, and whether the
 posting is open. Search snippets and aggregators alone support
 `unverified`. A checked original accessible listing supports
@@ -43,16 +96,26 @@ posting is open. Search snippets and aggregators alone support
 `employer-verified`. Use `closed` for explicit closure. Unknown dates,
 links and status details remain `Unknown`.
 
-Ingest via `job-add`. Known exact canonical original URLs return the existing
-ID and leave its state intact. Company/title overlap or a shared application
-URL indicates a possible duplicate. Review the source and requisition before
-recommending a disposition. Keep historical IDs.
+Check `job-list` before recording a batch. Compare original and application
+URLs, employer, title, and requisition ID with existing records. Reuse an
+existing ID when the posting is the same. Keep distinct requisitions and flag
+uncertain identities for review. Ingest new postings with `job-add`; an exact
+canonical original URL returns the existing ID without changing its state.
+Use the returned result to distinguish added jobs from existing records.
+
+For new rows, use `--notes` for a concise reason the role was shortlisted,
+the main requirement or open question, and the verification date. Base these
+notes on the posting, search preferences and confirmed facts, and cite confirmed
+fact IDs for personal claims. Keep draft CV content and unnecessary personal
+details out of the notes. Preserve discovery notes when recording later status
+changes. Keep historical IDs and application states.
 
 ## Without browsing
 
 Ask the user for the company, role and original description or an excerpt.
-If they only have a link, save a pending lead with unknown descriptors and
-ask for the text. Do not claim to have checked the listing. Use `job-enrich`
+If they only have a link, ask for the text. If they ask to track an unchecked
+link, save a pending lead with unknown descriptors. State the verification
+limit. Use `job-enrich`
 to fill missing URLs, company, role, location, posting date or description
 when available. Delay scoring and tailored drafting until there is enough
 job text for evidence.

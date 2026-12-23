@@ -1,11 +1,18 @@
 """Evidence-linked, immutable job analyses."""
 import hashlib
+import re
 from datetime import date
-from html import escape
+from html import escape, unescape
 
-from jobs import UNKNOWN, job_dir, table
+from jobs import UNKNOWN, job_dir, listing_url, table
 from profile import confirmed
 from storage import Invalid, atomic_write, line, member, object_keys, read
+
+MIN_DESCRIPTION_LENGTH = 80
+REVIEW_ITEM = re.compile(
+    r"^- \*\*(?:core|language|work-authorization|other) · (required|preferred) · (gap|unknown)\*\* — (.+)"
+    r"\n  - .+\n  - Candidate facts: (.+)$", re.M
+)
 
 
 def norm(text):
@@ -16,11 +23,27 @@ def markdown(text):
     return "".join("\\" + char if char in r"\`*_{}[]|!~" else char for char in escape(text, quote=False))
 
 
-def save(root, rows, row, payload):
+def review_items(path):
+    """Read the generated requirement entries, including pre-existing analyses."""
+    items = {"gap": [], "unknown": []}
+    for priority, outcome, quote, refs in REVIEW_ITEM.findall(read(path)):
+        if refs == UNKNOWN:
+            outcome = "unknown"
+        quote = unescape(re.sub(r"\\([\\`*_{}\[\]|!~])", r"\1", quote))
+        items[outcome].append((priority, quote))
+    return items
+
+
+def save(root, rows, row, payload, *, automatic=False):
     object_keys(payload, ("requirements", "recommendation", "uncertainties"))
+    if automatic and (row["Verification"] not in {"listing-verified", "employer-verified"}
+                      or not listing_url(row["Original URL"])
+                      or row["Status"] not in {"DISCOVERED", "REVIEWING"}
+                      or row["Analysis File"] != UNKNOWN):
+        raise Invalid("Automatic scoring requires a verified, unscored job under consideration")
     directory = job_dir(root, row["Job ID"])
     description = norm(read(member(directory, "description.md")))
-    if len(description) < 80:
+    if len(description) < MIN_DESCRIPTION_LENGTH:
         raise Invalid("Collect a substantive job description before evaluation")
     facts = confirmed(root)
     if not facts:
@@ -34,6 +57,8 @@ def save(root, rows, row, payload):
     points = 0
     total_weight = 0
     seen = set()
+    has_required_core = False
+    unresolved_required = False
     for item in payload["requirements"]:
         object_keys(item, ("category", "quote", "priority", "outcome", "fact_ids", "reason"))
         category = line(item["category"], "category")
@@ -52,9 +77,14 @@ def save(root, rows, row, payload):
         seen.add((category, quote_key))
         if outcome not in {"met", "partial", "gap", "unknown"} or (outcome in {"met", "partial"} and not refs):
             raise Invalid("Met or partial requirements must cite confirmed evidence")
-        if category == "work-authorization" and outcome in {"met", "partial"}:
+        if outcome == "gap" and not refs:
+            raise Invalid("An identified gap must cite confirmed evidence. Use unknown for insufficient evidence")
+        if category == "work-authorization" and outcome != "unknown":
             if not any(facts[ref]["kind"] == "authorization" for ref in refs):
                 raise Invalid("Work authorization requires a confirmed self-report")
+        if priority == "required":
+            has_required_core |= category == "core"
+            unresolved_required |= outcome == "unknown"
         weight = 2 if priority == "required" else 1
         total_weight += weight
         points += weight * {"met": 1, "partial": 0.5, "gap": 0, "unknown": 0}[outcome]
@@ -63,6 +93,8 @@ def save(root, rows, row, payload):
             f"  - {markdown(reason)}",
             f"  - Candidate facts: {', '.join(dict.fromkeys(refs)) or UNKNOWN}",
         ]
+    if automatic and (not has_required_core or unresolved_required):
+        raise Invalid("Automatic scoring needs evidence for the core and all other required criteria")
     score = f"{1 + 4 * points / total_weight:.1f}"
     uncertainties = [markdown(line(item, "uncertainty")) for item in payload["uncertainties"]]
     rendered += [

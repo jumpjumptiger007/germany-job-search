@@ -1,0 +1,6 @@
+[data-job-dashboard] .dashboard-queues { display:flex; flex-wrap:wrap; gap:.45rem; margin:.6rem 0 1rem; }
+[data-job-dashboard] .queue-button { display:inline-flex; align-items:center; gap:.5rem; max-width:100%; overflow-wrap:anywhere; }
+[data-job-dashboard] .queue-button strong { font-variant-numeric:tabular-nums; }
+[data-job-dashboard] .dashboard-language { display:grid; gap:.2rem; font-size:.875rem; }
+[data-job-dashboard] .dashboard-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.75rem; }
+[data-job-dashboard] [hidden] { display:none !important; }

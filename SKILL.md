@@ -3,7 +3,7 @@ name: germany-job-search
 description: Find and verify live jobs in Germany, shortlist and compare roles using a private candidate profile, and track applications. Import an existing CV as profile evidence, and prepare German or English application materials when requested.
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Germany Job Search

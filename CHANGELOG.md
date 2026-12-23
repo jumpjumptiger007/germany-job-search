@@ -1,17 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Add English and German dashboard views with work queues, next steps, and a
   standalone browser preview.
-- Guide first-time Codex users from a target role or location to profile
-  confirmation and job discovery.
-- Track verified shortlisted jobs by default, preserve preview-only searches,
-  and gate automatic scoring on confirmed evidence.
+- Guide first-time Codex users through profile setup without a CV and resume
+  saved preferences and pending facts in a new session.
+- Track and deduplicate verified shortlisted jobs by default, support batch
+  skipping, preserve read-only previews, and score priority jobs only when
+  confirmed evidence covers the required criteria.
+- Update the English, German and Simplified Chinese quick starts and link to
+  technical setup and troubleshooting.
 - Explain when RenderCV rejects an email address while keeping the profile and
   material approval workflow intact.
 
-## 1.0.0 (prepared for release)
+## 1.0.0
 
 - Add guided setup with a default PDF environment and a source-only fallback.
 - Streamline first use and keep tool arguments inside the Agent workflow.

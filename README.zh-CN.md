@@ -4,7 +4,7 @@
 
 [English](README.md) | [Deutsch](README.de.md) | **简体中文**
 
-[许可证：MIT](LICENSE) [版本：1.0.0](docs/release-notes.md) [![CI：main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
+[许可证：MIT](LICENSE) [版本：1.1.0](docs/release-notes.md) [![CI：main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
 
 - 把已有简历作为私人求职档案的来源，也可以通过问答补充资料。
 - 保存职位链接、识别重复职位，查看哪些要求有你的经历作为依据。

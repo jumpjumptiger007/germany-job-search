@@ -4,7 +4,7 @@ Finde Stellen in Deutschland, prüfe sie anhand deiner bestätigten Berufserfahr
 
 [English](README.md) | **Deutsch** | [简体中文](README.zh-CN.md)
 
-[Lizenz: MIT](LICENSE) [Version: 1.0.0](docs/release-notes.md) [![CI: main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
+[Lizenz: MIT](LICENSE) [Version: 1.1.0](docs/release-notes.md) [![CI: main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
 
 - Nutze einen vorhandenen Lebenslauf als private Grundlage für die Stellensuche oder erstelle dein Profil im Gespräch.
 - Speichere Stellenlinks, erkenne Dubletten und sieh, welche Anforderungen du mit deiner Erfahrung belegst.

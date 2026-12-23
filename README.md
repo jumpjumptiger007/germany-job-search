@@ -12,16 +12,23 @@ Find jobs in Germany, assess the fit against your confirmed experience, and prep
 
 ## Quick start
 
-1. **Install the Skill.** Send your Agent this message and approve local setup when prompted.
+1. **Install the Skill.** Send this to your Agent and approve local setup when prompted. When it confirms that the Skill is available, open a fresh Codex session. For a project installation, use the same project.
 
    > Install Germany Job Search from https://github.com/jumpjumptiger007/germany-job-search. Follow its Agent-assisted setup guide, set up PDF generation if supported, and check that the Skill and local tools work. Keep any existing private workspace.
 
-2. **Create your profile.** Select `$germany-job-search` in Codex and say “Help me get started.” Give a target role or location to begin. You can share an existing CV, review the extracted facts in groups, and continue later.
-3. **Start your job search.** Say “I’m looking for full-time, hybrid data analyst roles in Munich. Help me find and compare suitable postings.” If browsing is unavailable, paste a job link and the description.
+2. **Create your profile.** A CV is optional. Send the message below and answer with a target role or location. Add experience in the conversation or review information from an existing CV in groups.
+
+   > $germany-job-search Help me get started with a job search in Germany. I don’t have a CV.
+
+   In a new session, select the Skill and say “Continue my profile.” If the workspace is in a custom folder, tell the Agent which one to use. It will show what is saved, what still needs confirmation and what to do next.
+
+3. **Start your job search.** Say “I’m looking for full-time, hybrid data analyst roles in Munich. Find suitable postings.” In an existing private workspace, the Skill automatically saves verified open roles from the shortlist, deduplicates them and refreshes the dashboard. Without a workspace, it shows the shortlist and offers to set one up. If browsing is unavailable, paste the job link and description.
 
 ## Your job dashboard
 
-In an existing private workspace, the Skill saves verified shortlisted roles, checks for duplicates, and refreshes the dashboard after each search. Say “just show me” to preview results without saving. Search the dashboard by role or location, filter to new jobs or by application status, and open analyses and application materials. This screenshot shows a fictional workspace.
+Review the new roles in the dashboard and tell your Agent “Skip the second and fourth roles from the last shortlist” to update several at once. Skipped roles stay in your history and keep their status if rediscovered. For a read-only search, say “Just show me the results.” It leaves your records and dashboard untouched.
+
+Search the dashboard by role or location, filter to new jobs or by application status, and open analyses and application materials. This screenshot shows a fictional workspace.
 
 Use the work queues to see which jobs need a review, assessment, materials, an application or follow-up. Switch between English and German using **Language**. Priority roles receive an automatic match score when confirmed facts cover all required criteria. The dashboard distinguishes identified gaps from insufficient evidence and keeps the latest search additions visible when you refresh it.
 
@@ -44,7 +51,7 @@ Three A4 styles in German or English, rendered here with fictional details.
 
 ## Requirements and limits
 
-Codex on macOS is the tested interactive host. The Agent needs local file and command access to use the tools. Setup uses Python 3.12 and installs the pinned RenderCV CLI for PDFs. The separate RenderCV Skill is optional for advanced layout work. Host support for browsing and document reading varies. Windows, other Agent hosts, DOCX import and real ATS products remain unverified.
+Installation, profile setup and the first search were tested with Codex CLI on macOS. The Agent needs local file and command access. Browsing and document reading depend on the host. PDF generation uses RenderCV CLI. The separate RenderCV Skill is optional for advanced layout work. Windows, other Agent hosts, DOCX import and real ATS products remain unverified.
 
 ## Privacy and control
 
@@ -52,6 +59,6 @@ Profile data and applications stay in a private workspace outside Git. Only conf
 
 ## Technical guides and contributions
 
-See [manual installation](references/setup.md), [workspace and tools](references/workspace.md), [advanced CV customization](references/materials.md), [validation](docs/validation.md), and [release notes](docs/release-notes.md).
+See [manual installation](references/setup.md#manual-codex-setup), [setup troubleshooting](references/setup.md#troubleshooting), [workspace and tools](references/workspace.md), [advanced CV customization](references/materials.md), [validation](docs/validation.md), and [release notes](docs/release-notes.md).
 
 Thanks to RenderCV, Typst, Career Ops and the Agent Skills community. See [third-party sources and licences](THIRD_PARTY.md), [contributing](CONTRIBUTING.md) and the [MIT licence](LICENSE).

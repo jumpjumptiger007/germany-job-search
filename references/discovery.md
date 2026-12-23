@@ -34,10 +34,12 @@ documents or work authorization details.
    Check the role, location, work model and whether an application path is
    still available. Keep unverified leads separate from checked postings and
    exclude closed listings from the active shortlist.
-5. In an existing private workspace, record the verified open roles that make
-   the shortlist by default. Keep unverified leads in chat unless the user
-   requests saving them. For a preview-only request, skip all workspace writes.
-   If there is no usable workspace, show the shortlist and offer setup.
+5. In an existing private workspace, deduplicate and record the verified open
+   roles that make the shortlist by default. Exclude roles known to violate a
+   hard constraint. Flag material unknowns. Keep unverified leads in chat unless
+   the user requests saving them. For a preview-only request, skip all workspace
+   writes, including the dashboard. Without a usable workspace, say the shortlist
+   is unsaved and offer to create a private workspace and save it.
 6. Rank the shortlist by the user's hard constraints and verified relevance.
    For up to three priority jobs still under consideration without a score,
    follow [automatic scoring](evaluation.md#automatic-scoring-after-search).
@@ -49,8 +51,13 @@ documents or work authorization details.
    refresh preserves the latest search selection. Present the strongest
    results with direct links, location, relevance, work model, and the main
    gap or uncertainty. Report added and already-tracked counts from actual
-   tool results, mention unsaved results, and link to the dashboard. Use its
-   filters when comparing a longer shortlist.
+   tool results, mention unsaved results, and link to the dashboard. Offer a batch
+   follow-up such as “skip the second and fourth roles.” Resolve selections against
+   the last displayed list or the named roles. Ask only when the selection is
+   ambiguous. Use the existing `job-status ... SKIPPED --confirmed` transition
+   for each clearly requested, eligible job. Keep its record and status on later
+   discovery. Report any ineligible transitions and refresh the dashboard once
+   after successful changes.
 
 | Source | Access and handling |
 | --- | --- |
@@ -79,8 +86,9 @@ should be verified before treating them as employer posting dates.
 
 Capture company, role, location, source, original source URL, official
 application URL, posting and discovery dates, verification classification
-and the available job description. Save description text as plain Markdown
-source. Open the employer page or public ATS listing when permitted and
+and the available job description. Save the original wording or available
+excerpts as plain Markdown source. Keep translated or inferred summaries in
+the notes. Open the employer page or public ATS listing when permitted and
 check role/location identity, requisition ID if visible, and whether the
 posting is open. Search snippets and aggregators alone support
 `unverified`. A checked original accessible listing supports

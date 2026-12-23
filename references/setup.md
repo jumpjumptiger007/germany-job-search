@@ -57,3 +57,17 @@ Codex session and select `$germany-job-search`. Use `requirements.txt`
 and `--source-only` for the core-only fallback. See [local
 commands](workspace.md), [profile schema](profile.md), and
 [application materials](materials.md) for implementation details.
+
+## Troubleshooting
+
+- **Skill missing in Codex.** Check that the host can read the complete Skill
+  directory, including `SKILL.md`. For a project-scoped installation, open a fresh
+  session in that project and check the Skill list.
+- **Local commands fail.** Check that the Agent has local file and command access.
+  Run `python -m pip check` and `python scripts/job_search.py capabilities` from
+  the installed Skill directory with the Python 3.12 environment used for setup.
+- **PDF generation unavailable.** Check the pinned RenderCV CLI in that
+  environment. If the host can install only the core dependencies, use the
+  editable-source workflow.
+- **Browsing or document reading unavailable.** Use the [workspace
+  fallbacks](workspace.md) for pasted job descriptions or text excerpts from a CV.

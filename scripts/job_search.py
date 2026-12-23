@@ -21,7 +21,7 @@ from storage import (
     DEFAULT_WORKSPACE, Invalid, atomic_write, audit, load_data, locked, member, read, workspace,
 )
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 READ_ONLY = {"validate", "job-list", "job-show", "profile-show", "preferences-show", "cv-coverage"}
 
 

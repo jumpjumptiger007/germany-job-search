@@ -4,7 +4,7 @@ Find jobs in Germany, assess the fit against your confirmed experience, and prep
 
 **English** | [Deutsch](README.de.md) | [简体中文](README.zh-CN.md)
 
-[Licence: MIT](LICENSE) [Version: 1.0.0](docs/release-notes.md) [![CI: main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
+[Licence: MIT](LICENSE) [Version: 1.1.0](docs/release-notes.md) [![CI: main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
 
 - Use an existing CV as private profile context or build a profile through a conversation.
 - Record job links, spot duplicates, and see which requirements your experience supports.

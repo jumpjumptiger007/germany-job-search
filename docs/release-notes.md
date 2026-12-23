@@ -1,4 +1,4 @@
-# Germany Job Search v1.0.0
+# Germany Job Search v1.1.0
 
 Germany Job Search helps you evaluate job postings in Germany, prepare factual
 CVs and cover letters, and keep track of your applications in a private local
@@ -6,30 +6,31 @@ workspace.
 
 ## Highlights
 
-- Three-step start with agent-assisted installation, conversational profile
-  creation, and job discovery. Installation defaults to the pinned RenderCV
-  CLI environment when supported.
-- German and English A4 CVs in Classic, Engineering Resumes and Engineering
-  Classic, with cover letters, explicit review and approval, and an
-  offline application dashboard.
-- English, German and Simplified Chinese guides with screenshots from the
-  fictional demonstration workspace.
-- Stable fact and job IDs, CSV validation and deduplication, and checksummed
-  backups remain part of the local workflow.
+- Switch the offline dashboard between English and German. Use work queues
+  for review, assessment, materials and follow-up. See which roles were added
+  in the most recent search.
+- Start a profile without a CV. Resume saved preferences and pending facts in
+  a new Codex session.
+- Automatically save and deduplicate verified shortlisted roles, skip several
+  at once, or preview a search without writing to the workspace. Automatic
+  scoring requires confirmed evidence for every required criterion.
+- See a specific error when RenderCV rejects a contact email.
 
-## Upgrade from v1.0.0-rc.1
+## Upgrade from v1.0.0
 
-Update the installed Skill directory after reviewing the version. Keep and
-reuse the private workspace. Schema 1 and the pinned dependency sets are
-unchanged. See [setup](../references/setup.md) for runtime verification.
+Update the installed Skill and continue using your existing private workspace.
+This release uses the same workspace schema and pinned dependency sets as
+v1.0.0. See the existing quick start in [English](../README.md),
+[Deutsch](../README.de.md) or [简体中文](../README.zh-CN.md).
 
-## Readiness
+## Verification
 
-See the [validation record](validation.md) for the actual host, regression,
-and CI coverage. The release commit is prepared locally. Push and publication
-require maintainer approval. Live discovery depends on the host's available
-and authorized browsing. Windows, other Agent hosts, DOCX and real ATS
-products remain outside the verified scope.
+Local validation in Codex CLI on macOS covered new profile setup, restoration,
+live discovery, deduplication, skipping and read-only previews using fictional
+candidate profiles. Both dependency configurations were tested in
+[GitHub Actions](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml).
+Live discovery depends on available and authorized browsing. Windows, other
+Agent hosts, DOCX import and real ATS products remain unverified.
 
 Released under the existing [MIT licence](../LICENSE). See the
 [third-party sources and licences](../THIRD_PARTY.md).

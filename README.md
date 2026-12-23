@@ -6,7 +6,7 @@ Find jobs in Germany, assess the fit against your confirmed experience, and prep
 
 [Licence: MIT](LICENSE) [Version: 1.0.0](docs/release-notes.md) [![CI: main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
 
-- Build a reusable profile through a conversation or import facts from a CV for review.
+- Use an existing CV as private profile context or build a profile through a conversation.
 - Record job links, spot duplicates, and see which requirements your experience supports.
 - Draft a CV and cover letter, review the PDFs, and track applications in an offline dashboard.
 
@@ -16,12 +16,14 @@ Find jobs in Germany, assess the fit against your confirmed experience, and prep
 
    > Install Germany Job Search from https://github.com/jumpjumptiger007/germany-job-search. Follow its Agent-assisted setup guide, set up PDF generation if supported, and check that the Skill and local tools work. Keep any existing private workspace.
 
-2. **Create your profile.** Select `$germany-job-search` in Codex and say “Help me create my profile one step at a time.” You can share an existing CV and confirm the extracted facts. Pause and continue later.
+2. **Create your profile.** Select `$germany-job-search` in Codex and say “Help me get started.” Give a target role or location to begin. You can share an existing CV, review the extracted facts in groups, and continue later.
 3. **Start your job search.** Say “I’m looking for full-time, hybrid data analyst roles in Munich. Help me find and compare suitable postings.” If browsing is unavailable, paste a job link and the description.
 
 ## Your job dashboard
 
-Search roles, filter by status, and open analyses and application materials directly from the dashboard. This screenshot shows a fictional workspace.
+In an existing private workspace, the Skill saves verified shortlisted roles, checks for duplicates, and refreshes the dashboard after each search. Say “just show me” to preview results without saving. Search the dashboard by role or location, filter to new jobs or by application status, and open analyses and application materials. This screenshot shows a fictional workspace.
+
+Use the work queues to see which jobs need a review, assessment, materials, an application or follow-up. Switch between English and German using **Language**. Priority roles receive an automatic match score when confirmed facts cover all required criteria. The dashboard distinguishes identified gaps from insufficient evidence and keeps the latest search additions visible when you refresh it.
 
 ![Offline job dashboard with two fictional roles, match scores and status filters](docs/images/dashboard.webp)
 

@@ -29,7 +29,20 @@ open spreadsheet or a remote copy. The files are portable through snapshots.
 - `js job-enrich JOB-0001 --description INPUT.md --verification employer-verified`
 - `js job-show JOB-0001`, `js normalize-url URL`
 - `js job-status JOB-0001 APPLIED --confirmed --application-date YYYY-MM-DD`
-- `js dashboard` writes `reports/dashboard.html`. Open the file directly.
+- `js dashboard` writes `reports/dashboard.html` from the CSV and its active
+  analyses. It lists evidenced gaps and insufficient evidence separately.
+  Its next-step hints are read-only and use the current application stage,
+  source text, analysis and verified material packages.
+  Use `--new-jobs JOB-0001 JOB-0002` to record the latest search additions
+  in `reports/recent-search.json`. Pass `--new-jobs` with no IDs for a search
+  that added nothing. A plain refresh preserves that selection.
+- To show the tracker directly in a Codex conversation, run `js dashboard --inline`.
+  Use the returned `inline_dashboard` fragment with the host's visualization
+  support. Copy it with an `.html` name to the conversation's writable
+  visualization directory if the host requires it. For a webpage preview,
+  open the generated `browser_preview` link. Both condensed views exclude
+  private notes and local file links. The `dashboard` output is the full
+  standalone browser report. Use generated reports for links and previews.
 - `js backup` then `js restore SNAPSHOT --to NEW_PATH`. Close other tools
   that write to the snapshot before restoring. View and validate the restored
   directory, then regenerate its dashboard and switch to it when ready.

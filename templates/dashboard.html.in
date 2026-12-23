@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%%SCRIPT_HASH%%'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Germany Job Search</title>
+<style>
+:root { color-scheme:light; --paper:#edf3f7; --white:#fff; --ink:#142c39; --muted:#415b69; --line:#b7cbd4; --blue:#00576a; --summary-bg:#142c39; --summary-fg:#fff; --summary-label:#c8e3ee; --table-head:#e1edf3; }
+@media (prefers-color-scheme:dark) {
+  :root { color-scheme:dark; --paper:#14232d; --white:#1b303c; --ink:#ecf4f7; --muted:#b5c5ce; --line:#426070; --blue:#91d6ed; --summary-bg:#274250; --summary-fg:#ecf4f7; --summary-label:#d1e4ec; --table-head:#274250; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { width:min(1250px,100%); margin:auto; padding:clamp(16px,4vw,48px); }
+header { margin-bottom:1.15rem; }
+.header-tools { display:flex; flex-wrap:wrap; align-items:end; gap:.75rem; }
+h1 { margin:0; font-size:clamp(2rem,4vw,3rem); font-weight:720; letter-spacing:-.05em; line-height:1.08; }
+a { color:var(--blue); text-underline-offset:.18em; }
+a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+.summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 1.15rem; background:var(--summary-bg); color:var(--summary-fg); border-radius:12px; }
+.summary > div { padding:clamp(.65rem,2vw,1.35rem); }
+.summary > div + div { border-inline-start:1px solid #496572; }
+dt { color:var(--summary-label); font-size:.875rem; overflow-wrap:anywhere; }
+dd { margin:0; font-size:1.9rem; font-weight:650; font-variant-numeric:tabular-nums; }
+.filters { display:flex; align-items:end; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem; }
+label { display:grid; gap:.25rem; min-width:0; max-width:100%; font-size:.875rem; font-weight:650; }
+input,select { color:inherit; border:1px solid var(--line); background:var(--white); border-radius:6px; padding:.55rem .7rem; font:inherit; min-width:0; }
+.queue-button { color:var(--ink); border:1px solid var(--line); background:var(--white); border-radius:6px; padding:.4rem .65rem; font:inherit; font-size:.86rem; }
+.queue-button[aria-pressed="true"] { border-color:var(--blue); color:var(--blue); font-weight:650; }
+.search-field { flex:1 1 16rem; }
+.recent { display:flex; align-items:center; gap:.35rem; padding:.55rem 0; }
+.output { margin:.6rem 0; color:var(--muted); font-size:.875rem; }
+.sheet { background:var(--white); border:1px solid var(--line); border-radius:10px; }
+table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; }
+th,td { padding:.85rem .75rem; vertical-align:top; overflow-wrap:anywhere; }
+th { background:var(--table-head); font-size:.875rem; }
+th:first-child { border-start-start-radius:9px; }
+th:last-child { border-start-end-radius:9px; }
+tr + tr,tbody { border-top:1px solid var(--line); }
+td strong { display:block; font-size:1rem; }
+td small { display:block; color:var(--muted); }
+.field-label { display:none; }
+.next-step { font-weight:650; color:var(--blue); }
+details { margin-top:.4rem; font-size:.875rem; }
+details p { margin:.25rem 0 0; white-space:pre-wrap; }
+.new-job { margin-inline-start:.5rem; color:var(--blue); font-size:.75rem; }
+.activity time { white-space:nowrap; }
+.score { font-variant-numeric:tabular-nums; }
+.score ul { margin:.25rem 0 0; padding-inline-start:1rem; }
+.links a { display:inline-block; max-width:100%; margin:0 .6rem .25rem 0; }
+[hidden] { display:none !important; }
+@media (max-width:950px) {
+  table, tbody { display:block; }
+  colgroup { display:none; }
+  thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  tbody { border-top:0; }
+  tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem 1rem; padding:1rem; }
+  td { display:block; min-width:0; padding:0; }
+  .position, .next-step, .score, .links { grid-column:1 / -1; }
+  .field-label { display:block; margin-bottom:.12rem; color:var(--muted); font-size:.78rem; font-weight:600; }
+}
+@media (max-width:530px) {
+  .summary { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:1.25rem; }
+  .summary > div:nth-child(3) { border-inline-start:0; }
+  .summary > div:nth-child(n+3) { border-top:1px solid #496572; }
+  .search-field { flex-basis:100%; }
+}
+%%QUEUE_CSS%%
+</style>
+</head>
+<body>
+<main data-job-dashboard lang="en">
+<header class="dashboard-head">
+  <h1>Germany Job Search</h1>
+  <div class="header-tools">
+    <a href="../jobs/jobs.csv" data-ui-text="Open jobs.csv">Open jobs.csv</a>
+    <label class="dashboard-language"><span data-ui-text="Language">Language</span>
+      <select data-ui-language><option value="en">English</option><option value="de">Deutsch</option></select>
+    </label>
+  </div>
+</header>
+<dl class="summary">
+  <div><dt data-ui-text="Tracked jobs">Tracked jobs</dt><dd>%%TOTAL%%</dd></div>
+  <div><dt data-ui-text="Needs attention">Needs attention</dt><dd>%%ATTENTION%%</dd></div>
+  <div><dt data-ui-text="Submitted">Submitted</dt><dd>%%SUBMITTED%%</dd></div>
+  <div><dt data-ui-text="Interviews &amp; offers">Interviews &amp; offers</dt><dd>%%INTERVIEWS%%</dd></div>
+</dl>
+<nav class="dashboard-queues" aria-label="Work queue" data-ui-aria="Work queue"%%EMPTY_ATTR_SHEET%%>%%QUEUES%%</nav>
+<div class="filters"%%EMPTY_ATTR_SHEET%%>
+  <label class="search-field"><span data-ui-text="Search jobs">Search jobs</span><input type="search" id="search" data-ui-search data-ui-placeholder="Role, company, location or ID" placeholder="Role, company, location or ID"></label>
+  <label><span data-ui-text="Status">Status</span><select id="status" data-ui-status><option value="" data-ui-text="All statuses">All statuses</option>%%OPTIONS%%</select></label>
+  <label class="recent"%%NEW_FILTER_ATTR%%><input type="checkbox" id="new-only" data-ui-recent><span><span data-ui-text="New in latest search">New in latest search</span> (%%NEW_COUNT%%)</span></label>
+</div>
+<p class="output" id="count" data-ui-count aria-live="polite">%%TOTAL%% jobs</p>
+<p id="empty" data-ui-empty%%EMPTY_ATTR%%>No jobs tracked yet.</p>
+<div class="sheet" data-ui-results%%EMPTY_ATTR_SHEET%%>
+  <table role="table" aria-label="Tracked jobs" data-ui-aria="Tracked jobs">
+    <colgroup><col style="width:22%"><col style="width:17%"><col style="width:10%"><col style="width:11%"><col style="width:15%"><col style="width:12%"><col style="width:13%"></colgroup>
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-ui-text="Position">Position</th><th role="columnheader" scope="col" data-ui-text="Next step">Next step</th><th role="columnheader" scope="col" data-ui-text="Location">Location</th><th role="columnheader" scope="col" data-ui-text="Status">Status</th><th role="columnheader" scope="col" data-ui-text="Match / 5">Match / 5</th><th role="columnheader" scope="col" data-ui-text="Activity">Activity</th><th role="columnheader" scope="col" data-ui-text="Links">Links</th></tr></thead>
+    <tbody role="rowgroup">%%ROWS%%</tbody>
+  </table>
+</div>
+</main>
+<script>
+%%UI_SCRIPT%%
+</script>
+</body>
+</html>

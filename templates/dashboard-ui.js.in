@@ -1,0 +1,65 @@
+(() => {
+  const german = %%GERMAN%%;
+  const root = document.querySelector('[data-job-dashboard]');
+  const language = root.querySelector('[data-ui-language]');
+  const search = root.querySelector('[data-ui-search]');
+  const status = root.querySelector('[data-ui-status]');
+  const recent = root.querySelector('[data-ui-recent]');
+  const count = root.querySelector('[data-ui-count]');
+  const empty = root.querySelector('[data-ui-empty]');
+  const sheet = root.querySelector('[data-ui-results]');
+  const jobs = [...sheet.querySelectorAll('[data-job-id]')];
+  const queues = [...root.querySelectorAll('[data-queue-filter]')];
+  const localeKey = 'germany-job-search.dashboard-language';
+  try { if (localStorage.getItem(localeKey) === 'de') language.value = 'de'; } catch {}
+
+  let queue = '';
+  function display(text) {
+    return language.value === 'de' ? (german[text] ?? text) : text;
+  }
+  function renderResults() {
+    const query = search.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    for (const job of jobs) {
+      job.hidden = (queue !== '' && job.dataset.queue !== queue)
+        || (status.value !== '' && job.dataset.status !== status.value)
+        || (recent.checked && job.dataset.new !== 'true')
+        || !job.dataset.search.includes(query);
+      if (!job.hidden) visible++;
+    }
+    const total = jobs.length;
+    if (language.value === 'de') {
+      count.textContent = visible === total ? `${visible} ${visible === 1 ? 'Stelle' : 'Stellen'}` : `${visible} von ${total} Stellen`;
+    } else {
+      count.textContent = visible === total ? `${visible} ${visible === 1 ? 'job' : 'jobs'}` : `${visible} of ${total} jobs`;
+    }
+    empty.hidden = visible !== 0;
+    empty.textContent = display(total ? 'No jobs match these filters.' : 'No jobs tracked yet.');
+    sheet.hidden = visible === 0;
+  }
+  function renderLanguage() {
+    root.lang = language.value;
+    if (root.tagName === 'MAIN') document.documentElement.lang = language.value;
+    for (const element of root.querySelectorAll('[data-ui-text]')) element.textContent = display(element.dataset.uiText);
+    for (const element of root.querySelectorAll('[data-ui-aria]')) element.setAttribute('aria-label', display(element.dataset.uiAria));
+    const scores = new Intl.NumberFormat(language.value, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+    for (const element of root.querySelectorAll('[data-ui-score]')) element.textContent = scores.format(Number(element.dataset.uiScore));
+    if (search.dataset.uiPlaceholder) search.placeholder = display(search.dataset.uiPlaceholder);
+    renderResults();
+  }
+  for (const button of queues) {
+    button.addEventListener('click', () => {
+      queue = button.dataset.queueFilter;
+      for (const option of queues) option.setAttribute('aria-pressed', String(option === button));
+      renderResults();
+    });
+  }
+  language.addEventListener('change', () => {
+    try { localStorage.setItem(localeKey, language.value); } catch {}
+    renderLanguage();
+  });
+  search.addEventListener('input', renderResults);
+  status.addEventListener('change', renderResults);
+  recent.addEventListener('change', renderResults);
+  renderLanguage();
+})();

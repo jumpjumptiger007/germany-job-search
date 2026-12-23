@@ -6,13 +6,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from uuid import uuid4
 
 from jobs import UNKNOWN, job_dir
-from profile import confirmed
+from profile import confirmed, load_profile
 from storage import (
     ROOT, Invalid, atomic_write, copy_tree, dump_data, line, load_data, member, object_keys,
     publish, read,
@@ -186,16 +187,41 @@ def render_letter(staging):
     atomic_write(staging / "cover-letter.pdf", pdf)
 
 
+def cv_selection(root, requested_ids):
+    profile = load_profile(root)["facts"]
+    facts = {fact["id"]: fact for fact in profile if fact["status"] == "confirmed"}
+    ids = list(dict.fromkeys(requested_ids or facts))
+    if any(ident not in facts for ident in ids):
+        raise Invalid("The CV can use only confirmed fact IDs")
+    selected = [facts[ident] for ident in ids]
+    return profile, facts, selected
+
+
+def cv_coverage(profile, selected):
+    kinds = ("name", "email", "phone", "location", "summary", "experience",
+             "education", "project", "skill", "language", "certificate")
+    inventory = Counter((fact["kind"], fact["status"]) for fact in profile)
+    included = Counter(
+        fact["kind"] for fact in selected
+        if not (fact["kind"] == "language" and fact["data"]["level"] == UNKNOWN)
+    )
+    return {
+        kind: {
+            "confirmed": inventory[kind, "confirmed"],
+            "pending": inventory[kind, "pending"],
+            "included": included[kind],
+        }
+        for kind in kinds
+    }
+
+
 def create(root, row, args, plan):
-    facts = confirmed(root)
     if row and row["Analysis File"] == UNKNOWN:
         raise Invalid("Evaluate the job before creating tailored materials")
     if row and not args.facts:
         raise Invalid("Select confirmed fact IDs for the tailored CV")
+    profile, facts, selected = cv_selection(root, args.facts)
     analysis_facts = validate_analysis_facts(root, row, facts) if row else set()
-    ids = list(dict.fromkeys(args.facts or facts))
-    if any(ident not in facts for ident in ids):
-        raise Invalid("The CV can use only confirmed fact IDs")
     photo = None
     if args.photo:
         path = member(root, "profile", "documents", args.photo)
@@ -203,14 +229,23 @@ def create(root, row, args, plan):
         if suffix not in {".jpg", ".jpeg", ".png"} or not path.is_file():
             raise Invalid("Choose a local JPEG or PNG in profile/documents")
         photo = "photo" + suffix
-    document = cv_document([facts[ident] for ident in ids], args.theme, args.language, photo)
+    document = cv_document(selected, args.theme, args.language, photo)
     renderer = renderer_path() if not args.source_only else None
     if not renderer and not args.source_only:
         raise Invalid("Install the pinned RenderCV environment or use --source-only")
+    if renderer and "email" in document["cv"]:
+        # RenderCV 2.8 uses the same offline validator for a single address.
+        from pydantic import EmailStr, TypeAdapter, ValidationError
+
+        try:
+            TypeAdapter(EmailStr).validate_python(document["cv"]["email"])
+        except ValidationError:
+            raise Invalid("RenderCV rejected the selected email address. "
+                          "Confirm a corrected address or omit the email from this draft") from None
     directory = materials_dir(root, row)
     ident = uuid4().hex
     target = member(directory, f"draft-{ident}")
-    evidence = set(ids) | analysis_facts
+    evidence = {fact["id"] for fact in selected} | analysis_facts
     with tempfile.TemporaryDirectory(prefix=".material-", dir=directory) as tmp:
         stage = Path(tmp)
         dump_data(stage / "rendercv.yaml", document)
@@ -248,7 +283,32 @@ def create(root, row, args, plan):
         atomic_write(stage / "manifest.json", json.dumps(manifest, indent=2) + "\n")
         checksum = digest(stage / "manifest.json")
         publish(stage, target)
-    return {"draft_id": ident, "manifest_sha256": checksum, "directory": str(target)}
+    return {
+        "draft_id": ident, "manifest_sha256": checksum, "directory": str(target),
+        "cv_coverage": cv_coverage(profile, selected),
+    }
+
+
+def verify_rendered_package(source, row, ident, facts):
+    manifest = json.loads(read(member(source, "manifest.json")))
+    object_keys(manifest, ("schema_version", "id", "job_id", "analysis_file", "fact_ids", "fact_sha256", "files"))
+    if manifest["id"] != ident or manifest["job_id"] != (row["Job ID"] if row else None):
+        raise Invalid("Draft does not belong to this job")
+    if row and row["Analysis File"] != manifest["analysis_file"]:
+        raise Invalid("A newer analysis exists. Generate a new draft")
+    for key in manifest["fact_ids"]:
+        if key not in facts or hashlib.sha256(json.dumps(facts[key], sort_keys=True).encode()).hexdigest() != manifest["fact_sha256"][key]:
+            raise Invalid("A fact used by the draft has changed. Generate a new draft")
+    files = manifest["files"]
+    allowed = {"rendercv.yaml", "resume.pdf", "checklist.md", "letter.json", "letter.typ",
+               "cover-letter.pdf", "photo.jpg", "photo.jpeg", "photo.png"}
+    if not isinstance(files, dict) or files.keys() - allowed or "resume.pdf" not in files or ("letter.json" in files and "cover-letter.pdf" not in files):
+        raise Invalid("A complete rendered PDF draft is required for approval")
+    for name, expected in files.items():
+        path = member(source, name)
+        if digest(path) != expected or (name.endswith(".pdf") and not path.read_bytes().startswith(b"%PDF-")):
+            raise Invalid("Draft files changed or contain an invalid PDF")
+    return files
 
 
 def approve(root, row, ident, checksum):
@@ -260,25 +320,7 @@ def approve(root, row, ident, checksum):
     manifest_path = member(source, "manifest.json")
     if digest(manifest_path) != checksum:
         raise Invalid("Manifest changed or does not match the reviewed draft")
-    manifest = json.loads(read(manifest_path))
-    object_keys(manifest, ("schema_version", "id", "job_id", "analysis_file", "fact_ids", "fact_sha256", "files"))
-    if manifest["id"] != ident or manifest["job_id"] != (row["Job ID"] if row else None):
-        raise Invalid("Draft does not belong to this job")
-    if row and row["Analysis File"] != manifest["analysis_file"]:
-        raise Invalid("A newer analysis exists. Generate a new draft")
-    current = confirmed(root)
-    for key in manifest["fact_ids"]:
-        if key not in current or hashlib.sha256(json.dumps(current[key], sort_keys=True).encode()).hexdigest() != manifest["fact_sha256"][key]:
-            raise Invalid("A fact used by the draft has changed. Generate a new draft")
-    files = manifest["files"]
-    allowed = {"rendercv.yaml", "resume.pdf", "checklist.md", "letter.json", "letter.typ",
-               "cover-letter.pdf", "photo.jpg", "photo.jpeg", "photo.png"}
-    if not isinstance(files, dict) or files.keys() - allowed or "resume.pdf" not in files or ("letter.json" in files and "cover-letter.pdf" not in files):
-        raise Invalid("A complete rendered PDF draft is required for approval")
-    for name, expected in files.items():
-        path = member(source, name)
-        if digest(path) != expected or (name.endswith(".pdf") and not path.read_bytes().startswith(b"%PDF-")):
-            raise Invalid("Draft files changed or contain an invalid PDF")
+    files = verify_rendered_package(source, row, ident, confirmed(root))
     with tempfile.TemporaryDirectory(prefix=".material-", dir=directory) as tmp:
         stage = Path(tmp)
         for name in files:

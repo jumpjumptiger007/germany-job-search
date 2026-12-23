@@ -1,6 +1,6 @@
 ---
 name: germany-job-search
-description: Guide a German job search, build a confirmed candidate profile, discover and evaluate German vacancies, draft factual German or English application materials, and track applications in a private local workspace.
+description: Find and verify live jobs in Germany, shortlist and compare roles using a private candidate profile, and track applications. Import an existing CV as profile evidence, and prepare German or English application materials when requested.
 license: MIT
 metadata:
   version: 1.0.0
@@ -12,7 +12,8 @@ metadata:
 
 Respond in the user's language. For installation or a missing local runtime,
 use [Agent-assisted setup](references/setup.md). Resolve resources relative to
-the installed Skill. Prefer its dedicated `.venv` when available.
+the installed Skill. Use its dedicated environment (`.venv-germany-job-search`
+in the Codex project, or `.venv` beside the Skill in a manual setup).
 
 Check the workspace named by the user or already in use, then the default
 `~/My-Job-Search`. Reuse a valid `.germany-job-search` workspace. Ask if
@@ -20,18 +21,37 @@ several workspaces match. Initialize outside Git only when the user requests
 to start and no valid workspace exists at the chosen path. Inspect actual
 host capabilities once per session and use the [local fallbacks](references/workspace.md).
 
-For a new profile, ask one small group of questions at a time. Resume from
-confirmed and pending facts on disk. Once the minimum profile is ready, offer
-to capture preferences and start discovery. Accept a CV as supporting
-evidence and present its extracted facts for confirmation.
+For “get started” without a concrete request, ask one short question about
+the target role and location. Offer to use an existing CV or collect a few
+professional facts in the conversation. Show one next action at a time.
+Search can start before optional profile details are confirmed. If the user
+already asked for a specific search or review, go straight to that workflow.
+
+Treat an uploaded CV as private candidate context for discovering and
+evaluating jobs. With only a CV upload, summarize the imported profile and
+ask about the target role or location if missing. With a search request,
+start from the user's target and public role terminology. Continue discovery
+while nonessential profile facts await confirmation. Generate a CV or cover
+letter only when asked. For a tailored draft, start from the chosen posting.
+
+After a search, automatically save verified shortlisted jobs in the selected
+private workspace. Automatically score only priority jobs with sufficient
+confirmed evidence, then refresh its existing dashboard. A preview-only request
+such as “just show me” leaves the workspace untouched. Show the top findings
+in chat, report how many jobs were added or already tracked, and link to the
+dashboard for filtering and follow-up. When the user asks to see the dashboard
+in the conversation, use its inline fragment through the host's visualization
+support. If no workspace is available, show the shortlist and offer setup.
+Give users the generated web preview when they want to open the dashboard in
+a browser. Its language control switches between English and German.
 
 ## Route
 
-- New profile, update or CV import → [Profile onboarding](references/profile.md).
-- Find or add jobs → [German job discovery](references/discovery.md). Use actual
-  browsing where available. Ingest pasted jobs if browsing is unavailable.
+- Find, shortlist or add jobs → [German job discovery](references/discovery.md).
+- CV import or fact review → [Profile onboarding](references/profile.md).
 - Evaluate a job → [Evidence and scoring](references/evaluation.md).
-- Draft or approve a CV, letter or checklist → [Application materials](references/materials.md).
+- Draft or approve application materials → [Application materials](references/materials.md).
+  Check CV coverage before generating and explain concrete omissions.
 - Query, update status, dashboard, validate, back up or restore → [Local workspace](references/workspace.md).
 
 Read only the routes needed for the current request. Call the local tools for

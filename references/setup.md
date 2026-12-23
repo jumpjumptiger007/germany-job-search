@@ -25,8 +25,10 @@ approval. Check discovery in a fresh session after the host completes it.
 3. Run `scripts/job_search.py --version` and `capabilities` with that
    environment's Python. Validate the package and check discovery using the
    host's Skill list or a fresh session. Report which capabilities actually
-   work and invite the user to say “Help me create my job-search profile.”
-   Preserve existing workspaces. Setup itself does not create one.
+   work. Invite the user to choose `$germany-job-search` and say “Help me get
+   started,” or to name a job and region directly. Use the same environment
+   for subsequent commands from the installed Skill. Preserve existing
+   workspaces. Setup itself does not create one.
 
 When only core dependencies are possible, install `requirements.txt` and
 explain the editable-source workflow. If Python or command access is absent,

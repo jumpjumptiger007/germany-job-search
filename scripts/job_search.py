@@ -22,7 +22,7 @@ from storage import (
 )
 
 APP_VERSION = "1.0.0"
-READ_ONLY = {"validate", "job-list", "job-show", "profile-show", "preferences-show"}
+READ_ONLY = {"validate", "job-list", "job-show", "profile-show", "preferences-show", "cv-coverage"}
 
 
 def capabilities():
@@ -39,8 +39,12 @@ def commands():
     parser.add_argument("--version", action="version", version=APP_VERSION)
     parser.add_argument("--workspace", type=Path, default=DEFAULT_WORKSPACE)
     subs = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "capabilities", "validate", "profile-show", "preferences-show", "dashboard", "backup"):
+    for name in ("init", "capabilities", "validate", "profile-show", "preferences-show", "backup"):
         subs.add_parser(name)
+    p = subs.add_parser("dashboard")
+    p.add_argument("--new-jobs", nargs="*", metavar="JOB_ID",
+                   help="Record the latest search additions. Pass no IDs for a search that added none")
+    p.add_argument("--inline", action="store_true", help="Also generate a conversation fragment and an offline web preview")
     for name in ("profile-propose", "preferences-set"):
         subs.add_parser(name).add_argument("input", type=Path)
     p = subs.add_parser("profile-review")
@@ -82,6 +86,7 @@ def commands():
     p = subs.add_parser("analyze")
     p.add_argument("job_id")
     p.add_argument("input", type=Path)
+    p.add_argument("--automatic", action="store_true", help="Require enough confirmed evidence for automatic scoring")
     p = subs.add_parser("draft")
     p.add_argument("--job-id")
     p.add_argument("--facts", nargs="+")
@@ -90,6 +95,8 @@ def commands():
     p.add_argument("--letter", type=Path)
     p.add_argument("--photo")
     p.add_argument("--source-only", action="store_true")
+    p = subs.add_parser("cv-coverage", help="Describe what a CV selection can include before drafting")
+    p.add_argument("--facts", nargs="+")
     p = subs.add_parser("approve")
     p.add_argument("draft_id")
     p.add_argument("manifest_sha256")
@@ -134,6 +141,9 @@ def run(root, args, rows):
         return ws.validate(root, rows)
     if command == "profile-show":
         return profile.load_profile(root)
+    if command == "cv-coverage":
+        inventory, _, selected = materials.cv_selection(root, args.facts)
+        return materials.cv_coverage(inventory, selected)
     if command == "profile-propose":
         return {"fact_ids": profile.propose(root, load_data(args.input))}
     if command == "profile-review":
@@ -159,7 +169,7 @@ def run(root, args, rows):
         jobs.table(root, rows)
         return row
     if command == "analyze":
-        return analysis.save(root, rows, row, load_data(args.input))
+        return analysis.save(root, rows, row, load_data(args.input), automatic=args.automatic)
     if command == "draft":
         if args.letter and not row:
             raise Invalid("A cover letter requires a job")
@@ -167,7 +177,11 @@ def run(root, args, rows):
     if command == "approve":
         return materials.approve(root, row, args.draft_id, args.manifest_sha256)
     if command == "dashboard":
-        return {"dashboard": str(dashboard(root, rows))}
+        result = {"dashboard": str(dashboard(root, rows, args.new_jobs, inline=args.inline))}
+        if args.inline:
+            result["inline_dashboard"] = str(member(root, "reports", "dashboard-inline.fragment"))
+            result["browser_preview"] = str(member(root, "reports", "dashboard-inline.html"))
+        return result
     if command == "backup":
         return {"snapshot": str(ws.backup(root))}
     raise AssertionError(f"Unknown command {command}")

@@ -6,7 +6,7 @@ Finde Stellen in Deutschland, prüfe sie anhand deiner bestätigten Berufserfahr
 
 [Lizenz: MIT](LICENSE) [Version: 1.0.0](docs/release-notes.md) [![CI: main](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jumpjumptiger007/germany-job-search/actions/workflows/ci.yml)
 
-- Erstelle im Gespräch ein wiederverwendbares Profil oder übernimm Angaben aus einem Lebenslauf zur Prüfung.
+- Nutze einen vorhandenen Lebenslauf als private Grundlage für die Stellensuche oder erstelle dein Profil im Gespräch.
 - Speichere Stellenlinks, erkenne Dubletten und sieh, welche Anforderungen du mit deiner Erfahrung belegst.
 - Entwirf Lebenslauf und Anschreiben, prüfe die PDFs und behalte deine Bewerbungen im Offline-Dashboard im Blick.
 
@@ -16,12 +16,14 @@ Finde Stellen in Deutschland, prüfe sie anhand deiner bestätigten Berufserfahr
 
    > Installiere Germany Job Search von https://github.com/jumpjumptiger007/germany-job-search. Folge der Anleitung zur agentengestützten Einrichtung, richte nach Möglichkeit den PDF-Export ein und prüfe den Skill und die lokalen Werkzeuge. Behalte einen vorhandenen privaten Arbeitsbereich bei.
 
-2. **Profil anlegen.** Wähle in Codex `$germany-job-search` und sage „Hilf mir, mein Profil Schritt für Schritt anzulegen.“ Du kannst einen vorhandenen Lebenslauf bereitstellen und die daraus übernommenen Angaben bestätigen. Du kannst jederzeit pausieren und später fortfahren.
+2. **Profil anlegen.** Wähle in Codex `$germany-job-search` und sage „Hilf mir beim Einstieg.“ Nenne zunächst eine gewünschte Rolle oder einen Ort. Du kannst einen vorhandenen Lebenslauf bereitstellen, die daraus übernommenen Angaben in Gruppen prüfen und später fortfahren.
 3. **Stellensuche starten.** Sage „Ich suche hybride Vollzeitstellen in der Datenanalyse in München. Hilf mir, passende Anzeigen zu finden und zu vergleichen.“ Ohne Webzugriff kannst du den Link und den Anzeigentext einfügen.
 
 ## Dein Stellen-Dashboard
 
-Durchsuche Stellen, filtere nach Status und öffne Analysen und Unterlagen direkt im Dashboard. Die Abbildung zeigt einen fiktiven Arbeitsbereich.
+In einem vorhandenen privaten Arbeitsbereich speichert der Skill geprüfte Stellen aus der engeren Auswahl, prüft auf Dubletten und aktualisiert nach jeder Suche das Dashboard. Mit „Zeig mir die Stellen erst mal nur“ kannst du die Ergebnisse ohne Speichern ansehen. Suche nach Rolle oder Ort, filtere nach neuen Stellen oder Bewerbungsstatus und öffne Analysen und Unterlagen direkt im Dashboard. Die Abbildung zeigt einen fiktiven Arbeitsbereich.
+
+In der Aufgabenübersicht siehst du, welche Stellen du prüfen oder bewerten kannst und wo Unterlagen, eine Bewerbung oder eine Rückmeldung anstehen. Über **Sprache** wechselst du zwischen Deutsch und Englisch. Stellen mit hoher Priorität erhalten automatisch eine Bewertung, sobald bestätigte Angaben zu allen Pflichtanforderungen vorliegen. Das Dashboard unterscheidet belegte Lücken von fehlenden Nachweisen. Neue Stellen aus der letzten Suche bleiben beim Aktualisieren markiert.
 
 ![Offline-Dashboard mit zwei fiktiven Stellen, Bewertungen und Statusfilter](docs/images/dashboard.webp)
 

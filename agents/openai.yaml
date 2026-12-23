@@ -1,0 +1,4 @@
+interface:
+  display_name: "Germany Job Search"
+  short_description: "Find and track jobs in Germany"
+  default_prompt: "Use $germany-job-search to help me get started with a job search in Germany."

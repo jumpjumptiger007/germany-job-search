@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Add English and German dashboard views with work queues, next steps, and a
+  standalone browser preview.
+- Guide first-time Codex users from a target role or location to profile
+  confirmation and job discovery.
+- Track verified shortlisted jobs by default, preserve preview-only searches,
+  and gate automatic scoring on confirmed evidence.
+- Explain when RenderCV rejects an email address while keeping the profile and
+  material approval workflow intact.
+
 ## 1.0.0 (prepared for release)
 
 - Add guided setup with a default PDF environment and a source-only fallback.
